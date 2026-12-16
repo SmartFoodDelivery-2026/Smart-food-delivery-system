@@ -14,6 +14,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.4</junit.version>
         <mockito.version>5.14.2</mockito.version>
+        <sonar.organization>smartfooddelivery-2026</sonar.organization>
     </properties>
 
     <dependencies>

@@ -76,7 +76,8 @@ class ManagerAdminViewsTest {
                             cuisine.setText("Middle Eastern");
                             desc.setText("Crispy falafel");
                             minOrder.setText("abc");
-                            areas.setText("Nablus, Ramallah");
+                            // A trailing empty entry is ignored when the list is parsed.
+                            areas.setText("Nablus, ");
 
                             ButtonType ok = pane.getButtonTypes().stream()
                                     .filter(bt -> bt.getButtonData() == ButtonBar.ButtonData.OK_DONE)
@@ -94,6 +95,8 @@ class ManagerAdminViewsTest {
 
                 assertEquals(6, table.getItems().size());
                 assertEquals("Falafel Corner", table.getSelectionModel().getSelectedItem().name());
+                assertEquals(List.of("Nablus"),
+                        table.getSelectionModel().getSelectedItem().deliveryAreas());
 
                 // Edit selected restaurant & click Remove photo
                 FxTestHelper.withDialog(
@@ -249,6 +252,35 @@ class ManagerAdminViewsTest {
                 ComboBox<String> picker = FxTestHelper.findAll(view, ComboBox.class).get(0);
                 picker.setValue("Sweet Corner");
                 assertNotNull(FxTestHelper.findLabelContaining(view, "Inactive - hidden from customers"));
+            } finally {
+                stage.close();
+            }
+        });
+    }
+
+    @Test
+    void menuEditFormReflectsUnavailableItemState() {
+        AppServices services = ServiceTestHelper.newServices(tempDir);
+        User manager = ServiceTestHelper.manager(services);
+        services.restaurants().setItemAvailable(manager, "Italian House", "Margherita Pizza", false);
+
+        FxTestHelper.onFx(() -> {
+            Stage stage = new Stage();
+            try {
+                Shell shell = new Shell(new AppRoot(stage, services), services, manager);
+                MenuManagementView view = new MenuManagementView(shell, "Italian House");
+                @SuppressWarnings("unchecked")
+                TableView<MenuItemInfo> table = FxTestHelper.findAll(view, TableView.class).get(0);
+                table.getSelectionModel().select(table.getItems().stream()
+                        .filter(item -> item.name().equals("Margherita Pizza")).findFirst().orElseThrow());
+
+                FxTestHelper.withDialog(
+                        () -> FxTestHelper.findButton(view, "Edit").fire(),
+                        pane -> {
+                            CheckBox available = FxTestHelper.findAll(pane.getContent(), CheckBox.class).get(0);
+                            assertFalse(available.isSelected());
+                            ((Button) pane.lookupButton(ButtonType.CANCEL)).fire();
+                        });
             } finally {
                 stage.close();
             }

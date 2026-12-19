@@ -61,6 +61,29 @@ class CheckoutAndMyOrdersViewTest {
     }
 
     @Test
+    void checkoutSkipsCartItemsRemovedFromRestaurantMenu() {
+        AppServices services = ServiceTestHelper.newServices(tempDir);
+        User manager = ServiceTestHelper.manager(services);
+        User customer = ServiceTestHelper.customer(services);
+
+        FxTestHelper.onFx(() -> {
+            Stage stage = new Stage();
+            try {
+                Shell shell = new Shell(new AppRoot(stage, services), services, customer);
+                shell.cart().add("Italian House", "Margherita Pizza", 1);
+                services.restaurants().removeMenuItem(manager, "Italian House", "Margherita Pizza");
+
+                CheckoutView view = new CheckoutView(shell);
+                long integerSpinners = FxTestHelper.findAll(view, Spinner.class).stream()
+                        .filter(spinner -> spinner.getValue() instanceof Integer).count();
+                assertEquals(2, integerSpinners, "Only the delivery time controls should remain");
+            } finally {
+                stage.close();
+            }
+        });
+    }
+
+    @Test
     void checkoutValidatesSwitchesOrderTypesUpdatesQuantitiesAndPlacesOrder() {
         AppServices services = ServiceTestHelper.newServices(tempDir);
         User customer = ServiceTestHelper.customer(services);
@@ -212,6 +235,12 @@ class CheckoutAndMyOrdersViewTest {
 
                 table.getSelectionModel().select(cancelled);
                 assertNotNull(FxTestHelper.findLabelContaining(populated, "This order was cancelled."));
+
+                table.getSelectionModel().clearSelection();
+                assertNull(table.getSelectionModel().getSelectedItem());
+                assertFalse(FxTestHelper.findAll(populated, javafx.scene.control.Label.class).stream()
+                        .anyMatch(label -> label.getText() != null && label.getText().contains("This order was cancelled.")));
+                table.getSelectionModel().select(scheduled);
 
                 FxTestHelper.findButton(populated, "Refresh").fire();
                 assertInstanceOf(MyOrdersView.class, currentCenter(shell));

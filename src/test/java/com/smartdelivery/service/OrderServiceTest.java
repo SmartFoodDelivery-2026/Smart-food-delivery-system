@@ -945,4 +945,25 @@ public class OrderServiceTest {
         );
     }
 
+    @Test
+    void rejectsNullPaymentServiceAndNullArgumentsInStrategyOverloads() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new OrderService(mock(OrderObserver.class), new DeliveryCostCalculator(2), null));
+
+        OrderService service = createService();
+        Order order = new Order(List.of(new OrderItem(new MenuItem("Pizza", 15, true), 2)), 0);
+        List<Driver> drivers = List.of(new Driver("D1", "Ahmad", 32.2, 35.2, 10));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.assignDriverUsingStrategy(null, drivers, 32.2, 35.2, new NearestDriverStrategy()));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.assignDriverUsingStrategy(null, drivers, 32.2, 35.2, 5, new NearestDriverStrategy()));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.assignDriverUsingStrategy(order, null, 32.2, 35.2, 5, new NearestDriverStrategy()));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.assignDriverUsingStrategy(order, drivers, 32.2, 35.2, 5, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.assignDriverUsingStrategy(order, drivers, 32.2, 35.2, Double.NaN, new NearestDriverStrategy()));
+    }
+
 }

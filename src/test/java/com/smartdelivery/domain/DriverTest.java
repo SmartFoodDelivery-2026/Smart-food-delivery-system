@@ -71,4 +71,16 @@ class DriverTest {
                 driver.setStatus(null)
         );
     }
+
+    @Test
+    void rejectsBlankIdNameAndNegativeLatitudeOrLongitude() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Driver("   ", "Ahmad", 32.22, 35.25, 15));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Driver("D1", "   ", 32.22, 35.25, 15));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Driver("D1", "Ahmad", -91, 35.25, 15));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Driver("D1", "Ahmad", 32.22, -181, 15));
+    }
 }

@@ -95,4 +95,26 @@ class RestaurantRepositoryTest {
 
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void shouldPreserveWeightedMenuItemsAndHandleNullMenuItems() throws IOException {
+        Path file = tempDir.resolve("weighted.json");
+        RestaurantRepository repository = new RestaurantRepository(file);
+
+        Restaurant weighted = new Restaurant("Weighted", true, 10.0, Set.of("Nablus"));
+        weighted.addMenuItem(new MenuItem("Steak", 45.0, true, 0.6));
+        repository.saveAll(List.of(weighted));
+
+        List<Restaurant> loaded = repository.findAll();
+        assertEquals(0.6, loaded.get(0).getMenuItems().get(0).getWeight(), 0.001);
+
+        Path nullMenuFile = tempDir.resolve("null-menu.json");
+        JsonFileStorage storage = new JsonFileStorage();
+        storage.writeList(nullMenuFile, List.of(
+                new RestaurantRepository.RestaurantData("NoMenu", true, 5.0, Set.of("Nablus"), null)));
+
+        List<Restaurant> loadedNullMenu = new RestaurantRepository(nullMenuFile).findAll();
+        assertEquals(1, loadedNullMenu.size());
+        assertTrue(loadedNullMenu.get(0).getMenuItems().isEmpty());
+    }
 }

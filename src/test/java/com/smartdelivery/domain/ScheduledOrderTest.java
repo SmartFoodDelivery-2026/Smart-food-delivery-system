@@ -229,4 +229,15 @@ class ScheduledOrderTest {
         verify(mockedClock).instant();
         verify(mockedClock).getZone();
     }
+
+    @Test
+    void threeArgConstructorUsesSystemClock() {
+        LocalDateTime future = LocalDateTime.now().plusDays(2);
+        ScheduledOrder order = new ScheduledOrder(
+                List.of(new OrderItem(new MenuItem("Pizza", 15, true), 1)),
+                4.0,
+                future
+        );
+        assertEquals(future, order.getScheduledDeliveryTime());
+    }
 }

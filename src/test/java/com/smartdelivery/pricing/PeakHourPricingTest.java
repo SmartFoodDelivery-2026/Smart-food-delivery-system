@@ -12,5 +12,12 @@ public class PeakHourPricingTest {
 		
 		assertEquals(120 , result , 0.001);
 	}
+
+	@Test
+	void rejectsInvalidIncreaseRate() {
+		assertThrows(IllegalArgumentException.class, () -> new PeakHourPricing(-0.1));
+		assertThrows(IllegalArgumentException.class, () -> new PeakHourPricing(Double.NaN));
+		assertThrows(IllegalArgumentException.class, () -> new PeakHourPricing(Double.POSITIVE_INFINITY));
+	}
 }
 

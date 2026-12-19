@@ -120,4 +120,47 @@ class RestaurantTest {
         assertThrows(UnsupportedOperationException.class, () -> restaurant.getDeliveryAreas().add("Rafidia")
         );
     }
+
+    @Test
+    void supportsManagerEditingAndMenuItemManagement() {
+        Restaurant restaurant = new Restaurant("Pizza House", true, 10, Set.of("Nablus"));
+        MenuItem pizza = new MenuItem("Pizza", 25, true, 0.5);
+        MenuItem pasta = new MenuItem("Pasta", 30, true, 0.4);
+        MenuItem missing = new MenuItem("Other", 10, true);
+
+        restaurant.rename("  New Pizza House  ");
+        assertEquals("New Pizza House", restaurant.getName());
+        assertThrows(IllegalArgumentException.class, () -> restaurant.rename(null));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.rename("   "));
+
+        restaurant.setOpen(false);
+        assertFalse(restaurant.isOpen());
+
+        restaurant.setMinOrderValue(25.0);
+        assertEquals(25.0, restaurant.getMinOrderValue());
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setMinOrderValue(-1));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setMinOrderValue(Double.NaN));
+
+        restaurant.setDeliveryAreas(Set.of("  Ramallah ", "Jenin"));
+        assertEquals(Set.of("Ramallah", "Jenin"), restaurant.getDeliveryAreas());
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setDeliveryAreas(null));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setDeliveryAreas(Set.of()));
+        Set<String> withNullArea = new HashSet<>();
+        withNullArea.add(null);
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setDeliveryAreas(withNullArea));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.setDeliveryAreas(Set.of(" ")));
+
+        assertThrows(IllegalArgumentException.class, () -> restaurant.addMenuItem(null));
+        restaurant.addMenuItem(pizza);
+        restaurant.replaceMenuItem(pizza, pasta);
+        assertEquals(List.of(pasta), restaurant.getMenuItems());
+
+        assertThrows(IllegalArgumentException.class, () -> restaurant.replaceMenuItem(pasta, null));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.replaceMenuItem(missing, pizza));
+
+        assertThrows(IllegalArgumentException.class, () -> restaurant.removeMenuItem(null));
+        assertThrows(IllegalArgumentException.class, () -> restaurant.removeMenuItem(missing));
+        restaurant.removeMenuItem(pasta);
+        assertTrue(restaurant.getMenuItems().isEmpty());
+    }
 }

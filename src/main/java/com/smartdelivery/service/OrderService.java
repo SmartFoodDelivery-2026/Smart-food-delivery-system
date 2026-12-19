@@ -1,7 +1,9 @@
 
 package com.smartdelivery.service;
 
+
 import com.smartdelivery.domain.*;
+
 import com.smartdelivery.observer.OrderObserver;
 import com.smartdelivery.pricing.PricingStrategy;
 import com.smartdelivery.strategy.DriverSelectionStrategy;
@@ -10,6 +12,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+
+import java.util.function.Predicate;
 
 public class OrderService {
 
@@ -282,14 +287,10 @@ public class OrderService {
             throw new IllegalArgumentException("Null Driver Selection Strategy");
         }
 
-        List<Driver> eligibleDrivers = new ArrayList<>();
-
-        for (Driver driver : drivers) {
-            if (driver != null &&
-                    driver.canHandleOrderWithoutDistance(order)) {
-                eligibleDrivers.add(driver);
-            }
-        }
+        List<Driver> eligibleDrivers = findEligibleDrivers(
+                drivers,
+                driver -> driver.canHandleOrderWithoutDistance(order)
+        );
 
         Driver selectedDriver = strategy.selectDriver(
                 eligibleDrivers,
@@ -331,14 +332,10 @@ public class OrderService {
             throw new IllegalArgumentException("Invalid delivery distance");
         }
 
-        List<Driver> eligibleDrivers = new ArrayList<>();
-
-        for (Driver driver : drivers) {
-            if (driver != null &&
-                    driver.canHandleDelivery(order, distance)) {
-                eligibleDrivers.add(driver);
-            }
-        }
+        List<Driver> eligibleDrivers = findEligibleDrivers(
+                drivers,
+                driver -> driver.canHandleDelivery(order, distance)
+        );
 
         Driver selectedDriver = strategy.selectDriver(
                 eligibleDrivers,
@@ -355,6 +352,22 @@ public class OrderService {
         assignDriver(order, selectedDriver, distance);
 
         return selectedDriver;
+    }
+    
+    
+    private List<Driver> findEligibleDrivers(
+            List<Driver> drivers,
+            Predicate<Driver> eligibilityCondition) {
+
+        List<Driver> eligibleDrivers = new ArrayList<>();
+
+        for (Driver driver : drivers) {
+            if (driver != null && eligibilityCondition.test(driver)) {
+                eligibleDrivers.add(driver);
+            }
+        }
+
+        return eligibleDrivers;
     }
 
     /**

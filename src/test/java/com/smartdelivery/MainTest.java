@@ -340,4 +340,20 @@ class MainTest {
                 "Please enter a valid date and time"));
         assertTrue(result.contains("Order saved successfully."));
     }
+    
+    @Test
+    void handlesIOExceptionWhenLoadingSystemData() throws Exception {
+
+        Files.writeString(
+                usersFile,
+                "{ invalid json",
+                StandardCharsets.UTF_8
+        );
+
+        String result = runMain("");
+
+        assertTrue(result.contains(
+                "Could not load system data."
+        ));
+    }
 }

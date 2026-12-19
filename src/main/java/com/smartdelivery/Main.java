@@ -20,7 +20,13 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
+import java.util.logging.Logger;
+import java.util.logging.Level;
+
 public class Main {
+	
+	private static final Logger logger =
+	        Logger.getLogger(Main.class.getName());
 
     private static final double COST_PER_KM = 2.0;
 
@@ -168,8 +174,8 @@ public class Main {
         } catch (IOException e) {
 
             System.out.println("Could not load system data.");
-            e.printStackTrace();
-
+            logger.log(Level.SEVERE, "Could not load system data.", e);
+            
         } catch (IllegalArgumentException e) {
 
             System.out.println("System data contains invalid values.");
@@ -628,7 +634,7 @@ public class Main {
                 System.out.println(
                         "\nWarning: Order was created but could not be saved."
                 );
-                e.printStackTrace();
+                logger.log(Level.SEVERE, "Order could not be saved.", e);
             }
 
         } catch (IllegalArgumentException e) {

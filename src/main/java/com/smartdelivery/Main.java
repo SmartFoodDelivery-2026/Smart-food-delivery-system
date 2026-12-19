@@ -23,6 +23,8 @@ import java.util.Set;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 
+import java.util.function.Function;
+
 public class Main {
 	
 	private static final Logger logger =
@@ -46,6 +48,13 @@ public class Main {
     }
 
     public static void main(String[] args) {
+    	main(args, OrderRepository::new);
+    }
+
+    static void main(
+            String[] args,
+            Function<Path, OrderRepository> orderRepositoryFactory) {
+
 
         try {
             UserRepository userRepository =
@@ -55,8 +64,8 @@ public class Main {
                     new RestaurantRepository(Path.of("data/restaurants.json"));
 
             OrderRepository orderRepository =
-                    new OrderRepository(Path.of("data/orders.json"));
-
+                    orderRepositoryFactory.apply(Path.of("data/orders.json"));
+            
             List<User> users = userRepository.findAll();
             List<Restaurant> restaurants = restaurantRepository.findAll();
             List<OrderRecord> orders = orderRepository.findAll();

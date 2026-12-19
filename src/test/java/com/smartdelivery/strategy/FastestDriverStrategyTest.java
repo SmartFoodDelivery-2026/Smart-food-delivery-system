@@ -65,4 +65,16 @@ class FastestDriverStrategyTest {
 
         assertNull(result);
     }
+
+    @Test
+    void testHandlesMultipleAvailableDriversWhenSecondIsSlower() {
+        Driver faster = new Driver("D1", "Ahmad", 32.01, 35.0, 10);
+        Driver slower = new Driver("D2", "Omar", 32.02, 35.0, 25);
+
+        Driver result = strategy.selectDriver(
+                List.of(faster, slower), 32.0, 35.0
+        );
+
+        assertSame(faster, result);
+    }
 }

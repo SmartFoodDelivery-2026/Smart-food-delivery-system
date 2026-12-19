@@ -43,5 +43,11 @@ class UserTest {
         );
 
         assertFalse(user.checkPassword("wrong"));
+        assertFalse(user.checkPassword(null));
+
+        User restored = User.restore(
+                user.getName(), user.getUsername(),
+                user.getPasswordHash(), user.getSalt(), user.getRole());
+        assertTrue(restored.checkPassword("pass123"));
     }
 }

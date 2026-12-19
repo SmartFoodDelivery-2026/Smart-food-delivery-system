@@ -23,5 +23,8 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Install Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       - name: Run tests
-        run: mvn --batch-mode clean verify
+        run: xvfb-run -a mvn --batch-mode clean verify

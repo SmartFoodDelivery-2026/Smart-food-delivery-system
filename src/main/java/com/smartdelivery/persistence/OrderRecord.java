@@ -34,6 +34,17 @@ public class OrderRecord {
 
     private String status;
 
+    // Additional fields for GUI, manager and payment features.
+    // Optional to preserve compatibility with older saved orders.
+    private String id;
+    private String createdAt;
+    private Double distanceKm;
+    private String assignedDriverId;
+    private String paymentMethod;
+    private String paymentStatus;
+    private Double paymentAmount;
+    private String paidAt;
+
     public OrderRecord() {
     }
 
@@ -194,5 +205,69 @@ public class OrderRecord {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(Double distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    public String getAssignedDriverId() {
+        return assignedDriverId;
+    }
+
+    public void setAssignedDriverId(String assignedDriverId) {
+        this.assignedDriverId = assignedDriverId;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public Double getPaymentAmount() {
+        return paymentAmount;
+    }
+
+    public void setPaymentAmount(Double paymentAmount) {
+        this.paymentAmount = paymentAmount;
+    }
+
+    public String getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(String paidAt) {
+        this.paidAt = paidAt;
     }
 }

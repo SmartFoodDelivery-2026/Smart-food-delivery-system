@@ -408,5 +408,73 @@ class MainTest {
 
         assertTrue(result.contains("Invalid username or password!"));
     }
+
+    @Test
+    void seedsDefaultUsersAndRestaurantsWhenFilesDoNotExist() throws Exception {
+        Files.deleteIfExists(usersFile);
+        Files.deleteIfExists(restaurantsFile);
+        Files.deleteIfExists(ordersFile);
+
+        String result = runMain("customer\ncustomer123\n99\n5\n");
+
+        assertTrue(result.contains("Users loaded: 2"));
+        assertTrue(result.contains("Restaurants loaded: 2"));
+        assertTrue(result.contains("Invalid option. Please try again."));
+        assertTrue(result.contains("Logged out successfully."));
+    }
+
+    @Test
+    void handlesNoOrdersLegacyOrderDetailsAndEmptyCartInCli() throws Exception {
+        Files.deleteIfExists(ordersFile);
+        String emptyOrdersResult = runMain("customer\ncustomer123\n4\n3\n1\n0\n5\n");
+        assertTrue(emptyOrdersResult.contains("You have no previous orders."));
+        assertTrue(emptyOrdersResult.contains("No items were added. Order cancelled."));
+
+        OrderRecord legacy = new OrderRecord(
+                "customer", "Italian House", List.of("Pizza x 1 = 25.0"),
+                "Nablus", "Rafidia", "Main", "Near gate",
+                25.0, 4.0, 29.0, 0.5, "PENDING");
+        legacy.setItemDetails(null);
+        legacy.setScheduledDeliveryTime("2026-12-20T12:00");
+        new OrderRepository(ordersFile).saveAll(List.of(legacy));
+
+        String legacyResult = runMain("customer\ncustomer123\n4\n5\n");
+        assertTrue(legacyResult.contains("Scheduled delivery: 2026-12-20T12:00"));
+        assertTrue(legacyResult.contains("Pizza x 1 = 25.0"));
+        assertTrue(legacyResult.contains("Details: Near gate"));
+    }
+
+    @Test
+    void handlesNoOpenRestaurantsAndNoAvailableMenuItemsInCli() throws Exception {
+        com.smartdelivery.domain.Restaurant closed = new com.smartdelivery.domain.Restaurant(
+                "Closed Place", false, 10, java.util.Set.of("Nablus"));
+        new com.smartdelivery.persistence.RestaurantRepository(restaurantsFile).saveAll(List.of(closed));
+
+        String noOpen = runMain("customer\ncustomer123\n1\n2\n3\n5\n");
+        assertTrue(noOpen.contains("No restaurants are currently open."));
+
+        com.smartdelivery.domain.Restaurant noItems = new com.smartdelivery.domain.Restaurant(
+                "Empty Menu", true, 10, java.util.Set.of("Nablus"));
+        noItems.addMenuItem(new com.smartdelivery.domain.MenuItem("Hidden", 10, false));
+        new com.smartdelivery.persistence.RestaurantRepository(restaurantsFile).saveAll(List.of(noItems));
+
+        String emptyMenu = runMain("customer\ncustomer123\n2\n1\n3\n1\n5\n");
+        assertTrue(emptyMenu.contains("No menu items are currently available."));
+    }
+
+    @Test
+    void handlesIOExceptionAndInvalidDataWhenLoadingSystemData() throws Exception {
+        String ioError = runMain("", path -> new OrderRepository(path) {
+            @Override
+            public List<OrderRecord> findAll() throws IOException {
+                throw new IOException("Simulated load failure");
+            }
+        });
+        assertTrue(ioError.contains("Could not load system data."));
+
+        Files.writeString(restaurantsFile, "[ { \"name\": \"  \", \"open\": true, \"minOrderValue\": 10, \"deliveryAreas\": [\"Nablus\"] } ]");
+        String invalidData = runMain("");
+        assertTrue(invalidData.contains("System data contains invalid values."));
+    }
     
 }

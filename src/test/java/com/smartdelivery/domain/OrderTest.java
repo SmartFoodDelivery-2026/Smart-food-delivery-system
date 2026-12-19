@@ -475,4 +475,31 @@ class OrderTest {
 
         assertEquals(3.4, order.getTotalWeight(), 0.001);
     }
+
+    @Test
+    void recordPaymentValidatesNullDuplicatesAndMismatchedAmount() {
+        Order order = createOrder(); // total 30.0
+        Payment payment = new Payment(30.0, PaymentMethod.CASH);
+        Payment mismatch = new Payment(25.0, PaymentMethod.CASH);
+
+        assertThrows(IllegalArgumentException.class, () -> order.recordPayment(null));
+        assertThrows(IllegalArgumentException.class, () -> order.recordPayment(mismatch));
+
+        order.recordPayment(payment);
+        assertSame(payment, order.getPayment());
+        assertThrows(IllegalStateException.class, () -> order.recordPayment(new Payment(30.0, PaymentMethod.CASH)));
+    }
+
+    @Test
+    void addObserverRejectsNullAndIgnoresDuplicateObserver() {
+        Order order = createOrder();
+        OrderObserver observer = mock(OrderObserver.class);
+
+        assertThrows(IllegalArgumentException.class, () -> order.addObserver(null));
+        order.addObserver(observer);
+        order.addObserver(observer);
+
+        order.confirm();
+        verify(observer, times(1)).onOrderStatusChanged(order, OrderStatus.CONFIRMED);
+    }
 }

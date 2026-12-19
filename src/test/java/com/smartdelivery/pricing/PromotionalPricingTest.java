@@ -14,5 +14,13 @@ public class PromotionalPricingTest {
 	        assertEquals(80, result, 0.001);
 	    }
 
+	 @Test
+	    void rejectsInvalidDiscountRate() {
+	        assertThrows(IllegalArgumentException.class, () -> new PromotionalPricing(-0.1));
+	        assertThrows(IllegalArgumentException.class, () -> new PromotionalPricing(1.1));
+	        assertThrows(IllegalArgumentException.class, () -> new PromotionalPricing(Double.NaN));
+	        assertThrows(IllegalArgumentException.class, () -> new PromotionalPricing(Double.POSITIVE_INFINITY));
+	    }
+
 
 }

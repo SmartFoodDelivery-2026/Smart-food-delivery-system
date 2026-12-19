@@ -17,6 +17,13 @@ import java.time.format.DateTimeFormatter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.smartdelivery.persistence.OrderRecord;
+import com.smartdelivery.persistence.OrderRepository;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.function.Function;
+
 class MainTest {
 
     private InputStream originalIn;
@@ -73,6 +80,14 @@ class MainTest {
 
     private String runMain(String input) throws Exception {
 
+    	return runMain(input, OrderRepository::new);
+    }
+
+    private String runMain(
+            String input,
+            Function<Path, OrderRepository> repositoryFactory)
+            throws Exception {
+
         ByteArrayOutputStream output = new ByteArrayOutputStream();
 
         System.setIn(new ByteArrayInputStream(
@@ -83,7 +98,7 @@ class MainTest {
                 output, true, StandardCharsets.UTF_8
         ));
 
-        Main.main(new String[]{});
+        Main.main(new String[]{}, repositoryFactory);
 
         return output.toString(StandardCharsets.UTF_8);
     }
@@ -341,19 +356,36 @@ class MainTest {
         assertTrue(result.contains("Order saved successfully."));
     }
     
+    
     @Test
-    void handlesIOExceptionWhenLoadingSystemData() throws Exception {
+    void handlesIOExceptionWhenSavingOrder() throws Exception {
 
-        Files.writeString(
-                usersFile,
-                "{ invalid json",
-                StandardCharsets.UTF_8
+        String result = runMain(
+                orderInput("3") + "5\n",
+                path -> new OrderRepository(path) {
+
+                    @Override
+                    public void saveAll(List<OrderRecord> orders)
+                            throws IOException {
+
+                        throw new IOException(
+                                "Simulated failure while saving order"
+                        );
+                    }
+                }
         );
 
-        String result = runMain("");
+        assertTrue(result.contains(
+                "ORDER CONFIRMED"
+        ));
 
         assertTrue(result.contains(
-                "Could not load system data."
+                "Warning: Order was created but could not be saved."
+        ));
+
+        assertTrue(!result.contains(
+                "Order saved successfully."
         ));
     }
+    
 }

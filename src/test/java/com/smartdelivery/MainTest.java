@@ -388,4 +388,25 @@ class MainTest {
         ));
     }
     
+    
+    @Test
+    void mainEntryPointRunsSuccessfully() throws Exception {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+        System.setIn(new ByteArrayInputStream(
+                "invalid-user\ninvalid-password\n"
+                        .getBytes(StandardCharsets.UTF_8)
+        ));
+
+        System.setOut(new PrintStream(
+                output, true, StandardCharsets.UTF_8
+        ));
+
+        Main.main(new String[]{});
+
+        String result = output.toString(StandardCharsets.UTF_8);
+
+        assertTrue(result.contains("Invalid username or password!"));
+    }
+    
 }
